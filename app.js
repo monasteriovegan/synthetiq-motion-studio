@@ -235,6 +235,7 @@
     filtered.forEach((style, idx) => {
       const card = document.createElement('article');
       card.className = 'style-card';
+      card.dataset.source = style.isSynthetIQOriginal ? 'original' : style.isReferenceStyle ? 'reference' : 'native';
 
       const preview = document.createElement('div');
       preview.className = 'card-preview';
@@ -273,6 +274,7 @@
         <div class="card-tags">
           ${style.tags.map((t) => `<span class="tag">${t}</span>`).join('')}
         </div>
+        <div class="card-source-pill">${style.archiveVideo ? "Archivo: " + style.archiveVideo : style.isSynthetIQOriginal ? "SynthetIQ Original" : style.isReferenceStyle ? "Diseño de catálogo público · motor Canvas propio" : "Motor nativo SynthetIQ"}</div>
         <div class="card-footer">
           <button class="btn btn-primary btn-sm flex1" data-use="${style.id}">Usar este estilo</button>
           <button class="btn btn-ghost btn-sm" data-quick-html="${style.id}" title="Descargar ejemplo HTML autónomo">HTML</button>

@@ -34,3 +34,12 @@ Para compartirla públicamente, puedes subir esta carpeta directamente a **Verce
 ## Cómo agregar un nuevo estilo
 
 En `engines.js`, agrega una función `renderMiEstilo(ctx, W, H, rawT, cfg)` y añádela al arreglo `STYLES` con su `id`, `name`, `code`, `category`, `desc`, `tags`, `defaultConfig` y `presets`. Automáticamente aparecerá en la librería con vista previa animada y exportación lista.
+
+
+## Motion Style Library expansion
+
+- Preserves the existing native SynthetIQ engines and custom-style flow.
+- Adds a descriptive catalogue of 161 public ReelStyles visual references, implemented as original local Canvas render recipes; it does not redistribute ReelStyles' paid kits, code, assets or templates.
+- Adds a SynthetIQ archive collection for ORIGEN, Tuko, Frutichilenas, the 2.5Dwow / Organic Game3D references and the VTK educational demos.
+- Archive records identify the source video/reference in each card. A reference filename is not a bundled MP4; source media must be added to the repository/media library before in-app playback can be offered.
+- The historical 2.5D-animate reference (39034.mp4) remains explicitly marked as pending and is not reconstructed by guesswork.

@@ -494,6 +494,28 @@
 
       <div id="catalogStats" class="catalog-stats"></div>
       <div id="catalogList" class="catalog-list"></div>
+
+      <section class="media-archive-section">
+        <div class="media-archive-head">
+          <div>
+            <span class="eyebrow">ARCHIVO PRIVADO · MEDIA LIBRARY V4</span>
+            <h2>Vídeos originales y generaciones</h2>
+            <p class="hero-desc">Importa el respaldo JSON de tu Media Library V4. Los registros y enlaces quedan guardados solo en este navegador; no se publican en GitHub.</p>
+          </div>
+          <div class="catalog-top-actions">
+            <button class="btn btn-secondary btn-sm" id="btnImportMediaV4" type="button">Importar respaldo V4</button>
+            <input id="mediaV4FileInput" type="file" accept=".json,application/json" hidden />
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="search-wrap">
+            <span class="search-icon">⌕</span>
+            <input id="mediaArchiveSearch" type="search" placeholder="Buscar vídeo, serie, proveedor o modelo..." autocomplete="off" />
+          </div>
+        </div>
+        <div id="mediaArchiveStats" class="catalog-stats"></div>
+        <div id="mediaArchiveGrid" class="media-archive-grid"></div>
+      </section>
     </div>
   </main>
 

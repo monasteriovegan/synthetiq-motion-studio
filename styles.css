@@ -1356,3 +1356,6 @@ html, body {
 .style-card[data-source="original"] { border-color: rgba(212,163,89,.42); }
 .style-card[data-source="reference"] .card-code { color: #9bdcff; }
 .card-source-pill { display:block; margin:8px 0 2px; padding:6px 8px; border:1px solid rgba(148,163,184,.2); border-radius:8px; color:#9fb4d1; font-size:10px; line-height:1.35; overflow-wrap:anywhere; }
+
+.styles-load-more-wrap { display:flex; justify-content:center; padding:24px 12px 48px; }
+.styles-load-more-wrap[hidden] { display:none; }

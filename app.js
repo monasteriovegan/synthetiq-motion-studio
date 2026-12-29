@@ -13,6 +13,7 @@
     view: 'library',
     category: 'all',
     search: '',
+    libraryPage: 0,
     catalogStatus: 'all',
     catalogSearch: '',
     activeStyleId: STYLES[0].id,
@@ -101,6 +102,7 @@
     filterChips: document.getElementById('filterChips'),
     gridSizeGroup: document.getElementById('gridSizeGroup'),
     stylesGrid: document.getElementById('stylesGrid'),
+    btnLoadMoreStyles: document.getElementById('btnLoadMoreStyles'),
     modalPreview: document.getElementById('modalPreview'),
     previewModalCat: document.getElementById('previewModalCat'),
     previewModalTitle: document.getElementById('previewModalTitle'),
@@ -232,7 +234,9 @@
       return;
     }
 
-    filtered.forEach((style, idx) => {
+    const pageSize = 48;
+    const visibleStyles = filtered.slice(0, (state.libraryPage + 1) * pageSize);
+    visibleStyles.forEach((style, idx) => {
       const card = document.createElement('article');
       card.className = 'style-card';
       card.dataset.source = style.isSynthetIQOriginal ? 'original' : style.isReferenceStyle ? 'reference' : 'native';
@@ -293,6 +297,12 @@
         offset: 1.5 + idx * 1.15,
       });
     });
+
+    if (els.btnLoadMoreStyles) {
+      const remaining = filtered.length - visibleStyles.length;
+      els.btnLoadMoreStyles.hidden = remaining <= 0;
+      els.btnLoadMoreStyles.textContent = remaining > 0 ? 'Mostrar más estilos (' + remaining + ' restantes)' : '';
+    }
 
     els.stylesGrid.querySelectorAll('[data-use]').forEach((btn) => {
       btn.addEventListener('click', () => openStyleInStudio(btn.dataset.use));
@@ -716,7 +726,8 @@
           `EFECTOS: ${bp.fx}`,
           `CTA: ${bp.cta}`,
           `Devuelve SOLO un JSON array con exactamente ${scenesCount} objetos: [{"role":"HOOK","text":"frase corta","dur":3.5}]`,
-        ].join('\n');
+        ].join('
+');
 
         els.brainHint.textContent = `⏳ Generando guion con tu cuota (${auth.mode})...`;
         AI.completeWithClientAI({ prompt: promptForAi })
@@ -976,6 +987,7 @@
 
   els.styleSearch.addEventListener('input', () => {
     state.search = els.styleSearch.value;
+    state.libraryPage = 0;
     renderLibrary();
   });
   els.filterChips.querySelectorAll('.chip').forEach((chip) => {
@@ -983,9 +995,14 @@
       els.filterChips.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
       chip.classList.add('active');
       state.category = chip.dataset.cat;
+      state.libraryPage = 0;
       renderLibrary();
     });
   });
+
+  if (els.btnLoadMoreStyles) {
+    els.btnLoadMoreStyles.addEventListener('click', () => { state.libraryPage += 1; renderLibrary(); });
+  }
 
   // Left drawer tabs & timeline ruler scrubbing
   if (els.drawerTabs) {
@@ -1421,7 +1438,8 @@
       `Motores base disponibles: ${baseIds}`,
       `Devuelve SOLO un objeto JSON válido con esta estructura exacta:`,
       `{"name":"...","desc":"...","category":"personajes|narrativo|tech|comic","baseEngine":"id-del-motor","accent":"#hex","secondary":"#hex","fpsMode":"smooth|twos|threes","title":"Título ejemplo","subtitle":"Hook ejemplo","scenes":[{"role":"HOOK","text":"...","dur":2.5},{"role":"PROBLEMA","text":"...","dur":3.5},{"role":"ACCIÓN","text":"...","dur":3.5},{"role":"CTA","text":"...","dur":3.0}],"blueprint":{"name":"...","hook":"...","problem":"...","fx":"...","cta":"...","pacing":[2.5,3.5,3.5,3.0],"roles":["HOOK","PROBLEMA","ACCIÓN","CTA"]}}`,
-    ].join('\n');
+    ].join('
+');
 
     els.btnCloneWithAi.disabled = true;
     els.cloneStatusMsg.textContent = '⏳ Analizando estilo y extrayendo receta viral...';

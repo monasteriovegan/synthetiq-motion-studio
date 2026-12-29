@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Demo Viral — Glow-Up Día 1 (Estilo Micho)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; background: #090b10;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+      font-family: Inter, Segoe UI, Arial, sans-serif;
+    }
+    canvas { width: 720px; height: 1280px; display: block; }
+  </style>
+</head>
+<body>
+  <canvas id="stage" width="720" height="1280"></canvas>
+  <script src="./engines.js"></script>
+  <script>
+    (function () {
+      const canvas = document.getElementById('stage');
+      const ctx = canvas.getContext('2d');
+      const W = 720, H = 1280;
+
+      const CFG = {
+        badge: 'DÍA 01 • GLOW-UP',
+        title: 'Ordenando Mi Vida',
+        subtitle: 'Hoy sí empezamos en serio',
+        aspect: '9:16',
+        accent: '#ffe042',
+        secondary: '#25d366',
+        fpsMode: 'smooth',
+        scenes: [
+          { role: 'HOOK',     text: 'Día 1 ordenando mi vida antes que acabe el año', dur: 3.0 },
+          { role: 'PROBLEMA', text: 'Pieza hecha un caos y cero ganas de partir',       dur: 3.5 },
+          { role: 'ACCIÓN',   text: 'Abrir cortinas y ducha helada de una',             dur: 3.5 },
+          { role: 'PROGRESO', text: 'Cada hábito suma XP y cambia el ritmo',            dur: 3.5 },
+          { role: 'CTA',      text: 'Día 1 listo · Comenta DÍA 2 para seguir',          dur: 3.5 },
+        ],
+      };
+
+      const ROLE_COLOR = {
+        HOOK: '#ffe042',
+        PROBLEMA: '#ef4444',
+        'ACCIÓN': '#38bdf8',
+        PROGRESO: '#25d366',
+        CTA: '#f472b6',
+      };
+
+      window.__DURATION = window.MC_ENGINES.getTotalDuration(CFG);
+
+      window.__renderAt = function (t) {
+        // 1. Motor real de SynthetIQ Motion Code Studio (micho-glowup)
+        window.MC_ENGINES.renderFrame(ctx, W, H, t, 'micho-glowup', CFG);
+
+        // 2. Capa de fórmula viral visible (etiqueta de etapa + barra de ritmo superior)
+        const sc = window.MC_ENGINES.getActiveScene(CFG, t);
+        const role = sc.scene.role || `ESCENA ${sc.index + 1}`;
+        const rcol = ROLE_COLOR[role] || '#ffe042';
+        const overall = Math.max(0, Math.min(1, t / window.__DURATION));
+
+        // Barra superior de retención estilo Reels
+        ctx.fillStyle = 'rgba(255,255,255,0.16)';
+        ctx.fillRect(0, 0, W, 8);
+        ctx.fillStyle = rcol;
+        ctx.fillRect(0, 0, W * overall, 8);
+
+        // Pill del rol viral en esquina superior izquierda
+        ctx.save();
+        ctx.font = '900 15px ui-monospace, Consolas, monospace';
+        const label = `● ${role}`;
+        const pw = ctx.measureText(label).width + 26;
+        ctx.fillStyle = 'rgba(18,20,24,0.88)';
+        ctx.strokeStyle = rcol;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(22, 26, pw, 34, 999);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = rcol;
+        ctx.textAlign = 'left';
+        ctx.fillText(label, 35, 48);
+
+        // Contador de escena esquina superior derecha
+        ctx.textAlign = 'right';
+        ctx.fillStyle = 'rgba(255,248,232,0.82)';
+        ctx.font = '800 14px ui-monospace, Consolas, monospace';
+        ctx.fillText(`0${sc.index + 1} / 0${sc.count}`, W - 24, 48);
+        ctx.restore();
+      };
+
+      window.__renderAt(0);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SynthetIQ Motion Code Studio — Librería &amp; Creador</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="styles.css?v=66" />
+</head>
+<body>
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand" id="goHomeBtn" role="button" tabindex="0" title="Volver a la librería">
+      <span class="brand-dot"></span>
+      <span class="brand-name">SYNTHETIQ</span>
+      <span class="brand-sub">Motion Code Studio</span>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Vistas principales">
+      <button class="nav-tab active" data-view="library" id="tabLibrary">
+        Librería de Estilos
+      </button>
+      <button class="nav-tab" data-view="factory" id="tabFactory">
+        Fábrica (Prompt)
+      </button>
+      <button class="nav-tab" data-view="studio" id="tabStudio">
+        Editor
+      </button>
+      <button class="nav-tab" data-view="catalog" id="tabCatalog">
+        Catálogo &amp; Trabajos <span class="tab-count" id="catalogCountBadge">0</span>
+      </button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button class="btn btn-ghost btn-xs" id="btnLangToggle" title="Switch language ES / EN">ES</button>
+      <button class="btn btn-secondary btn-sm" id="btnOpenAiModal" title="Conectar tu propia cuota (OpenRouter OAuth, Gemini, OpenAI, Claude, Groq)">
+        ⚡ Conectar IA
+      </button>
+      <div class="brain-pill offline" id="brainStatusPill" title="Estado de conexión con SynthetIQ Brain Harness (localhost:3100)">
+        <span class="dot"></span>
+        <span id="brainStatusText">Brain: Local</span>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="btnImportJson" title="Cargar un proyecto JSON guardado">
+        Importar JSON
+      </button>
+      <input type="file" id="importFileInput" accept="application/json,.json" hidden />
+      <button class="btn btn-primary btn-sm" id="btnQuickCreate">
+        + Nuevo Capítulo
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= VIEW 1: LIBRARY (COMPACT COMMERCIAL GRID) ================= -->
+  <main id="viewLibrary" class="view active">
+    <section class="hero hero-compact">
+      <div class="hero-copy">
+        <span class="eyebrow">SYNTHETIQ STUDIO · THREE.JS 3D + GSAP + ANIME.JS + BRAIN HARNESS</span>
+        <h1>Elige un estilo. <span class="grad">Crea Motion Code al instante.</span></h1>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-pill">
+          <strong id="statStyles">66</strong>
+          <span>Estilos vivos</span>
+        </div>
+        <div class="stat-pill">
+          <strong>MP4 · HTML</strong>
+          <span>Exportación nativa</span>
+        </div>
+        <div class="stat-pill">
+          <strong>BYOK · Brain</strong>
+          <span>Escala global</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input
+          type="search"
+          id="styleSearch"
+          placeholder="Buscar estilo (ej: manga, thriller, hud, datos, spider...)"
+          autocomplete="off"
+        />
+      </div>
+      <div class="filter-chips" id="filterChips">
+        <button class="chip active" data-cat="all">Todos</button>
+        <button class="chip" data-cat="3d">3D / Espacial</button>
+        <button class="chip" data-cat="comic">Cómic / Toon</button>
+        <button class="chip" data-cat="narrativo">Narrativo</button>
+        <button class="chip" data-cat="tech">Tech / Data</button>
+        <button class="chip" data-cat="personajes">Personajes / Humor</button>
+        <button class="chip" data-cat="social">Social / Viral</button>
+      </div>
+      <div class="grid-size-group" id="gridSizeGroup" title="Tamaño de las tarjetas">
+        <button class="size-btn" data-size="sm" type="button">S</button>
+        <button class="size-btn active" data-size="md" type="button">M</button>
+        <button class="size-btn" data-size="lg" type="button">L</button>
+      </div>
+      <button class="btn btn-primary btn-sm" id="btnOpenCloneModal">
+        + Clonar Estilo
+      </button>
+    </section>
+
+    <section class="styles-grid size-md" id="stylesGrid" aria-live="polite">
+      <!-- Cards rendered dynamically by app.js with live animated canvases -->
+    </section>
+  </main>
+
+  <!-- ================= VIEW 2: FACTORY (PROMPT -> EPISODE) ================= -->
+  <main id="viewFactory" class="view">
+    <div class="factory-wrap">
+      <div class="factory-header">
+        <div>
+          <span class="eyebrow">FÁBRICA MOTION CODE · HARNESS BRAIN</span>
+          <h1>Pide un episodio o el siguiente capítulo.</h1>
+          <p class="hero-desc">
+            Escribe el tema o el prompt. La fábrica arma las escenas, guarda el episodio en el <strong>Catálogo</strong>
+            y —si <strong>SynthetIQ Brain</strong> está corriendo— lo envía al harness real (`localhost:3100`) para aprovechar
+            su enrutador de modelos, memoria de estilo y render FFmpeg.
+          </p>
+        </div>
+        <div class="brain-config-card">
+          <div class="block-title-row">
+            <span class="block-title">Conexión Brain Harness</span>
+            <button class="btn btn-ghost btn-xs" id="btnProbeBrain">Probar</button>
+          </div>
+          <input id="inputBrainUrl" class="field-input" type="url" value="http://localhost:3100" placeholder="http://localhost:3100" />
+          <div class="two-col">
+            <div>
+              <label class="field-label" for="facProvider">Proveedor LLM</label>
+              <select id="facProvider" class="field-select">
+                <option value="gemini">Gemini</option>
+                <option value="claude">Claude</option>
+                <option value="codex">OpenAI / Codex</option>
+                <option value="groq">Groq</option>
+                <option value="nvidia">NVIDIA</option>
+                <option value="opencode">OpenCode</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="facModel">Modelo</label>
+              <input id="facModel" class="field-input" type="text" placeholder="Auto (según Brain)" />
+            </div>
+          </div>
+          <label class="field-label" for="facProjectId">Proyecto Brain (opcional)</label>
+          <select id="facProjectId" class="field-select">
+            <option value="">Auto-detectar</option>
+          </select>
+          <span class="field-hint" id="brainHint">Modo local activo: todo se guarda ordenado en tu catálogo igual.</span>
+        </div>
+      </div>
+
+      <div class="factory-grid">
+        <section class="factory-card">
+          <div class="two-col">
+            <div>
+              <label class="field-label" for="facSeries">Serie / Colección</label>
+              <input id="facSeries" class="field-input" type="text" list="seriesSuggestions" placeholder="Ej: Archivo Grand Line" />
+              <datalist id="seriesSuggestions"></datalist>
+            </div>
+            <div>
+              <label class="field-label" for="facEpisodeNum">Capítulo / Episodio Nº</label>
+              <input id="facEpisodeNum" class="field-input" type="number" min="1" value="1" />
+            </div>
+          </div>
+
+          <label class="field-label" for="facTitle">Título del capítulo</label>
+          <input id="facTitle" class="field-input" type="text" placeholder="Ej: El secreto del siglo vacío" />
+
+          <label class="field-label" for="facPrompt">Prompt / Idea / Guion base</label>
+          <textarea id="facPrompt" class="field-input factory-textarea" rows="5" placeholder="Describe qué quieres contar en este episodio, el tono, el gancho inicial y los datos o giros clave..."></textarea>
+
+          <div class="three-col">
+            <div>
+              <label class="field-label" for="facStyle">Estilo Motion Code</label>
+              <select id="facStyle" class="field-select"></select>
+            </div>
+            <div>
+              <label class="field-label" for="facAspect">Formato</label>
+              <select id="facAspect" class="field-select">
+                <option value="9:16">9:16 Vertical</option>
+                <option value="16:9">16:9 Horizontal</option>
+                <option value="1:1">1:1 Cuadrado</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="facScenesCount">Escenas</label>
+              <select id="facScenesCount" class="field-select">
+                <option value="3">3 escenas (~12s)</option>
+                <option value="4" selected>4 escenas (~16s)</option>
+                <option value="5">5 escenas (~20s)</option>
+                <option value="6">6 escenas (~24s)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="factory-actions">
+            <button class="btn btn-primary" id="btnGenerateEpisode">
+              ⚡ Generar y Guardar en Catálogo
+            </button>
+            <button class="btn btn-secondary" id="btnSendToBrain">
+              Enviar a Brain Harness
+            </button>
+          </div>
+        </section>
+
+        <aside class="factory-card factory-side">
+          <span class="eyebrow-sm">RECETA DE VIRALIDAD ACTIVA</span>
+          <h3 id="bpTitle">Glow-Up / Día 1 (Estilo Micho)</h3>
+          <div class="memory-item">
+            <strong>Hook (0–2.5s)</strong>
+            <p id="bpHook">Cargando...</p>
+          </div>
+          <div class="memory-item">
+            <strong>Cómo muestra el problema</strong>
+            <p id="bpProblem">Cargando...</p>
+          </div>
+          <div class="memory-item">
+            <strong>Efectos de retención</strong>
+            <p id="bpFx">Cargando...</p>
+          </div>
+          <div class="memory-item">
+            <strong>Cierre / CTA</strong>
+            <p id="bpCta">Cargando...</p>
+          </div>
+          <div class="divider"></div>
+          <span class="eyebrow-sm">RESULTADO RÁPIDO</span>
+          <div id="factoryLastResult" class="factory-result muted">
+            Aún no has generado ningún episodio en esta sesión.
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= VIEW 3: STUDIO EDITOR (CAPCUT / OPENCUT PRO LAYOUT) ================= -->
+  <main id="viewStudio" class="view">
+    <div class="pro-studio">
+      <div class="pro-main">
+        <!-- LEFT TOOL RAIL + DRAWER -->
+        <aside class="studio-panel panel-left">
+          <div class="panel-header">
+            <div>
+              <span class="eyebrow-sm">ESTILO ACTIVO</span>
+              <h2 id="activeStyleTitle">UI-Thriller / Black Mirror</h2>
+            </div>
+            <button class="btn btn-ghost btn-xs" id="btnSwitchStyle">Cambiar</button>
+          </div>
+
+          <div class="drawer-tabs" id="drawerTabs">
+            <button class="dtab active" data-dtab="style" type="button">Texto &amp; Estilo</button>
+            <button class="dtab" data-dtab="scenes" type="button">Escenas</button>
+            <button class="dtab" data-dtab="audio" type="button">Audio</button>
+          </div>
+
+          <div class="panel-scroll">
+            <!-- TAB 1: TEXTO & ESTILO -->
+            <div class="dtab-pane active" data-dpane="style">
+              <div class="section-block">
+                <label class="field-label" for="inputBadge">Etiqueta superior (Badge)</label>
+                <input id="inputBadge" class="field-input" type="text" maxlength="48" />
+
+                <label class="field-label" for="inputTitle">Título principal</label>
+                <input id="inputTitle" class="field-input" type="text" maxlength="52" />
+
+                <label class="field-label" for="inputSubtitle">Subtítulo / Gancho (Hook)</label>
+                <input id="inputSubtitle" class="field-input" type="text" maxlength="90" />
+              </div>
+
+              <div class="section-block">
+                <div class="block-title-row">
+                  <span class="block-title">Formato &amp; Paleta</span>
+                </div>
+                <div class="format-row" id="formatSelector">
+                  <button class="seg-btn active" data-aspect="9:16">9:16</button>
+                  <button class="seg-btn" data-aspect="1:1">1:1</button>
+                  <button class="seg-btn" data-aspect="16:9">16:9</button>
+                </div>
+                <div class="two-col">
+                  <div>
+                    <label class="field-label" for="inputAccent">Color acento</label>
+                    <div class="color-wrap">
+                      <input id="inputAccent" type="color" value="#00f5d4" />
+                      <span id="accentHex">#00F5D4</span>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="field-label" for="inputSecondary">Color secundario</label>
+                    <div class="color-wrap">
+                      <input id="inputSecondary" type="color" value="#ff3b5c" />
+                      <span id="secondaryHex">#FF3B5C</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="palette-presets" id="palettePresets"></div>
+
+                <label class="field-label" for="inputFpsMode">Cadencia visual</label>
+                <select id="inputFpsMode" class="field-select">
+                  <option value="smooth">Fluida (60 / 30 fps)</option>
+                  <option value="twos">Estilizada (12 fps · "On Twos")</option>
+                  <option value="threes">Cómic (8 fps · "On Threes")</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- TAB 2: ESCENAS -->
+            <div class="dtab-pane" data-dpane="scenes">
+              <div class="section-block">
+                <div class="block-title-row">
+                  <span class="block-title">Escenas (Cues)</span>
+                  <button class="btn btn-primary btn-xs" id="btnAddScene">+ Escena</button>
+                </div>
+                <div id="scenesList" class="scenes-list"></div>
+              </div>
+            </div>
+
+            <!-- TAB 3: AUDIO -->
+            <div class="dtab-pane" data-dpane="audio">
+              <div class="section-block">
+                <div class="block-title-row">
+                  <span class="block-title">Audio / Voz en Off</span>
+                  <button class="btn btn-ghost btn-xs hidden" id="btnClearAudio">Quitar</button>
+                </div>
+                <p class="field-hint">Sube un `.mp3`, `.wav` o `.m4a` para sincronizar la animación y exportarlo dentro del MP4/WebM.</p>
+                <button class="btn btn-secondary btn-sm btn-block" id="btnUploadAudio">
+                  Cargar pista de audio / voz
+                </button>
+                <input type="file" id="audioFileInput" accept="audio/*" hidden />
+                <div id="audioBadge" class="audio-badge hidden">
+                  <span id="audioFileName">audio.mp3</span>
+                  <button class="btn-mute" id="btnMuteAudio" type="button" title="Silenciar / Activar">🔊</button>
+                </div>
+                <audio id="studioAudio" preload="auto"></audio>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- CENTER PANEL: LIVE STAGE -->
+        <section class="studio-stage">
+          <div class="stage-meta">
+            <span class="stage-pill" id="stageAspectPill">720 × 1280 · 9:16</span>
+            <span class="stage-pill" id="stageDurPill">12.0s</span>
+            <span class="stage-pill ok">● Render determinista listo</span>
+          </div>
+
+          <div class="canvas-viewport">
+            <canvas id="studioCanvas" width="720" height="1280"></canvas>
+          </div>
+        </section>
+
+        <!-- RIGHT PANEL: EXPORT & SHARE -->
+        <aside class="studio-panel panel-right">
+          <div class="panel-header">
+            <div>
+              <span class="eyebrow-sm">EXPORTAR Y COMPARTIR</span>
+              <h2>Salida de Video</h2>
+            </div>
+          </div>
+
+          <div class="panel-scroll">
+            <div class="export-card featured">
+              <h3>Video directo (.mp4 / .webm)</h3>
+              <p>Exporta un <strong>.mp4 (H.264)</strong> nativo en tu navegador con WebCodecs (con audio), o descarga <strong>.webm</strong> como respaldo.</p>
+              <div class="two-col">
+                <div>
+                  <label class="field-label" for="exportFpsSelect">FPS de salida</label>
+                  <select id="exportFpsSelect" class="field-select">
+                    <option value="30" selected>30 fps (Estándar)</option>
+                    <option value="24">24 fps (Cine)</option>
+                    <option value="60">60 fps (Ultra)</option>
+                  </select>
+                </div>
+                <div style="display:flex;align-items:flex-end;">
+                  <button class="btn btn-secondary btn-sm btn-block" id="btnSaveToCatalog" title="Guardar cambios en tu Catálogo (Ctrl+S)">
+                    Guardar en Catálogo
+                  </button>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary btn-sm flex1" id="btnExportMp4">
+                  Exportar MP4
+                </button>
+                <button class="btn btn-secondary btn-sm" id="btnExportVideo">
+                  WebM
+                </button>
+                <button class="btn btn-ghost btn-sm" id="btnStudioNextChapter" title="Seguir la historia creando el próximo capítulo">
+                  + Sig. Cap.
+                </button>
+              </div>
+              <div id="exportProgress" class="progress-wrap hidden">
+                <div class="progress-bar"><i id="exportProgressFill"></i></div>
+                <span id="exportProgressText">Codificando... 0%</span>
+              </div>
+            </div>
+
+            <div class="export-card">
+              <h3>HTML autónomo (Motion Code)</h3>
+              <p>Un solo archivo <code>.html</code> con el motor incluido y <code>window.__renderAt(t)</code> listo para Playwright/FFmpeg.</p>
+              <button class="btn btn-secondary btn-block" id="btnExportHtml">
+                Descargar .html
+              </button>
+            </div>
+
+            <div class="export-card">
+              <h3>Receta JSON del proyecto</h3>
+              <p>Guarda o comparte tus escenas, textos y paleta.</p>
+              <div class="btn-row">
+                <button class="btn btn-ghost btn-sm flex1" id="btnCopyJson">Copiar JSON</button>
+                <button class="btn btn-ghost btn-sm flex1" id="btnDownloadJson">Guardar .json</button>
+              </div>
+            </div>
+
+            <div class="export-card">
+              <h3>Pedido de capítulo (Prompt)</h3>
+              <textarea id="promptPreview" class="code-box" readonly rows="4"></textarea>
+              <button class="btn btn-ghost btn-block btn-sm" id="btnCopyPrompt">
+                Copiar prompt de capítulo
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- BOTTOM PRO MULTI-TRACK TIMELINE -->
+      <section class="pro-timeline" aria-label="Línea de tiempo multipista">
+        <div class="tl-toolbar">
+          <div class="tl-transport">
+            <button class="btn-icon" id="btnRestart" title="Ir al inicio (Home)">⏮</button>
+            <button class="btn-icon primary" id="btnPlayPause" title="Reproducir / Pausar (Espacio)">⏸</button>
+            <div class="timecode">
+              <span id="timeCurrent">00.0</span><span class="muted"> / </span><span id="timeTotal">12.0</span>s
+            </div>
+          </div>
+          <div class="tl-hints">
+            <span>Clic en la regla para mover el cabezal · Clic en una escena para editarla</span>
+          </div>
+        </div>
+
+        <div class="tl-body">
+          <div class="tl-labels">
+            <div class="tl-label-ruler">TIEMPO</div>
+            <div class="tl-label-row">V1 · ESCENAS</div>
+            <div class="tl-label-row">A1 · AUDIO</div>
+          </div>
+
+          <div class="tl-tracks" id="tlTracks">
+            <div class="tl-ruler" id="tlRuler"></div>
+            <div class="tl-lane" id="tlSceneLane"></div>
+            <div class="tl-lane tl-audio-lane" id="tlAudioLane">
+              <div class="tl-audio-empty" id="tlAudioEmpty">+ Haz clic en la pestaña Audio para sumar voz en off</div>
+            </div>
+            <div class="tl-playhead" id="tlPlayhead"><i class="tl-playhead-head"></i></div>
+            <input type="range" id="timelineScrubber" min="0" max="12" step="0.01" value="0" aria-label="Línea de tiempo" hidden />
+            <div class="scene-markers" id="sceneMarkers" hidden></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ================= VIEW 4: CATALOG & JOBS ================= -->
+  <main id="viewCatalog" class="view">
+    <div class="catalog-wrap">
+      <div class="hero compact">
+        <div class="hero-copy">
+          <span class="eyebrow">CATÁLOGO ORDENADO · TRABAJOS &amp; SERIES</span>
+          <h1>Todos tus episodios en un solo lugar.</h1>
+          <p class="hero-desc">
+            Ordenado por serie, número de capítulo, estilo y estado. Pide el <strong>siguiente capítulo</strong> de cualquier serie con un solo clic.
+          </p>
+        </div>
+        <div class="catalog-top-actions">
+          <button class="btn btn-secondary btn-sm" id="btnSyncBrainJobs">Sincronizar con Brain</button>
+          <button class="btn btn-ghost btn-sm" id="btnExportCatalog">Respaldar Catálogo JSON</button>
+          <button class="btn btn-primary btn-sm" id="btnCatalogNew">+ Nuevo Capítulo</button>
+        </div>
+      </div>
+
+      <section class="toolbar">
+        <div class="search-wrap">
+          <span class="search-icon">⌕</span>
+          <input type="search" id="catalogSearch" placeholder="Buscar por serie, título, prompt o estilo..." autocomplete="off" />
+        </div>
+        <div class="filter-chips" id="catalogStatusChips">
+          <button class="chip active" data-status="all">Todos</button>
+          <button class="chip" data-status="draft">Borrador</button>
+          <button class="chip" data-status="brain">En Brain</button>
+          <button class="chip" data-status="ready">Listo</button>
+        </div>
+      </section>
+
+      <div id="catalogStats" class="catalog-stats"></div>
+      <div id="catalogList" class="catalog-list"></div>
+    </div>
+  </main>
+
+  <!-- ================= MODAL 1: CONECTAR MI IA (BYOK / OPENROUTER) ================= -->
+  <div id="modalAi" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalAiTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow-sm">TU PROPIA CUOTA · $0 PARA EL CREADOR</span>
+          <h2 id="modalAiTitle">Conectar mi IA (OpenRouter OAuth / BYOK)</h2>
+        </div>
+        <button class="btn-icon" id="btnCloseAiModal" type="button">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="oauth-box">
+          <div>
+            <strong>Opción 1: 1-Clic con OpenRouter (OAuth)</strong>
+            <p class="field-hint">Inicia sesión con tu cuenta de OpenRouter y usa tu propio saldo (GPT, Claude, Gemini o modelos gratuitos) sin copiar claves a mano.</p>
+          </div>
+          <button class="btn btn-primary" id="btnOpenRouterOAuth" type="button">
+            Conectar con OpenRouter
+          </button>
+        </div>
+
+        <div class="divider"></div>
+
+        <strong>Opción 2: API Key directa (BYOK) o Brain Harness</strong>
+        <div class="two-col">
+          <div>
+            <label class="field-label" for="aiModeSelect">Proveedor</label>
+            <select id="aiModeSelect" class="field-select">
+              <option value="openrouter">OpenRouter (OAuth / Key)</option>
+              <option value="gemini">Google Gemini (BYOK)</option>
+              <option value="openai">OpenAI / ChatGPT API (BYOK)</option>
+              <option value="groq">Groq (BYOK)</option>
+              <option value="anthropic">Anthropic Claude (BYOK)</option>
+              <option value="brain">SynthetIQ Brain Harness (Local/SaaS)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="aiModelInput">Modelo</label>
+            <input id="aiModelInput" class="field-input" type="text" placeholder="Ej: google/gemini-2.5-flash" />
+          </div>
+        </div>
+
+        <label class="field-label" for="aiApiKeyInput">Tu API Key (se guarda solo en tu navegador)</label>
+        <input id="aiApiKeyInput" class="field-input" type="password" placeholder="sk-... / AIza..." autocomplete="off" />
+        <p class="field-hint" id="aiAuthStatusText">Estado: usando SynthetIQ Brain Harness (o modo local sin IA).</p>
+      </div>
+
+      <div class="modal-foot">
+        <button class="btn btn-ghost btn-sm" id="btnClearAiAuth" type="button">Desconectar</button>
+        <button class="btn btn-primary btn-sm" id="btnSaveAiAuth" type="button">Guardar Conexión</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 2: CLONAR ESTILO DESDE VIDEO / CAPTURAS ================= -->
+  <div id="modalClone" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalCloneTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow-sm">NUEVO ESTILO EN TU LIBRERÍA</span>
+          <h2 id="modalCloneTitle">+ Clonar Estilo de un Video</h2>
+        </div>
+        <button class="btn-icon" id="btnCloseCloneModal" type="button">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <label class="field-label" for="cloneName">Nombre del nuevo estilo</label>
+        <input id="cloneName" class="field-input" type="text" placeholder="Ej: Estilo Hormozi Neón / Mi Reel Favorito" />
+
+        <label class="field-label" for="cloneDesc">Link o descripción del estilo (hook, colores, ritmo, efectos)</label>
+        <textarea id="cloneDesc" class="field-input factory-textarea" rows="3" placeholder="Describe cómo empieza, qué colores usa, si tiene barras, notificaciones, checklist o subtítulos grandes..."></textarea>
+
+        <div class="two-col">
+          <div>
+            <label class="field-label" for="cloneCategory">Categoría</label>
+            <select id="cloneCategory" class="field-select">
+              <option value="3d">3D / Espacial</option>
+              <option value="comic">Cómic / Toon</option>
+              <option value="personajes">Personajes / Humor</option>
+              <option value="narrativo">Narrativo</option>
+              <option value="tech">Tech / Data</option>
+              <option value="social">Social / Viral</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="cloneBaseEngine">Motor visual base</label>
+            <select id="cloneBaseEngine" class="field-select"></select>
+          </div>
+        </div>
+
+        <label class="field-label">Capturas del video (opcional, 1–3 imágenes para análisis IA)</label>
+        <div class="btn-row">
+          <button class="btn btn-secondary btn-sm" id="btnClonePickFrames" type="button">Subir capturas (PNG/JPG)</button>
+          <input id="cloneFramesInput" type="file" accept="image/*" multiple hidden />
+          <span class="field-hint" id="cloneFramesInfo" style="align-self:center;">0 imágenes seleccionadas</span>
+        </div>
+
+        <p class="field-hint" id="cloneStatusMsg">Si tienes tu IA conectada (OpenRouter / BYOK / Brain), extraerá colores, escenas y fórmula viral automáticamente.</p>
+      </div>
+
+      <div class="modal-foot">
+        <button class="btn btn-ghost btn-sm" id="btnCloneManual" type="button">Crear sin IA (Manual)</button>
+        <button class="btn btn-primary btn-sm" id="btnCloneWithAi" type="button">⚡ Clonar con IA</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 3: QUICK PREVIEW LIGHTBOX ================= -->
+  <div id="modalPreview" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="previewModalTitle">
+    <div class="modal-card modal-preview-card">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow-sm" id="previewModalCat">ESTILO</span>
+          <h2 id="previewModalTitle">Vista ampliada</h2>
+        </div>
+        <button class="btn-icon" id="btnClosePreviewModal" type="button">✕</button>
+      </div>
+      <div class="preview-modal-stage">
+        <canvas id="previewModalCanvas" width="360" height="640"></canvas>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost btn-sm" id="btnPreviewHtml" type="button">Descargar HTML</button>
+        <button class="btn btn-primary btn-sm" id="btnPreviewUse" type="button">Usar este estilo</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="vendor/three.min.js?v=42"></script>
+  <script src="vendor/gsap.min.js?v=42"></script>
+  <script src="vendor/anime.min.js?v=42"></script>
+  <script src="vendor/mp4-muxer.min.js?v=42"></script>
+  <script src="ai-client.js?v=42"></script>
+  <script src="engines.js?v=66"></script>
+  <script src="engines-pro.js?v=66"></script>
+  <script src="engines-art.js?v=66"></script>
+  <script src="exporter.js?v=42"></script>
+  <script src="factory.js?v=42"></script>
+  <script src="app.js?v=42"></script>
+</body>
+</html>

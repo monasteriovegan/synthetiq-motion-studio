@@ -726,8 +726,7 @@
           `EFECTOS: ${bp.fx}`,
           `CTA: ${bp.cta}`,
           `Devuelve SOLO un JSON array con exactamente ${scenesCount} objetos: [{"role":"HOOK","text":"frase corta","dur":3.5}]`,
-        ].join('
-');
+        ].join('\\n');
 
         els.brainHint.textContent = `⏳ Generando guion con tu cuota (${auth.mode})...`;
         AI.completeWithClientAI({ prompt: promptForAi })
@@ -1438,8 +1437,7 @@
       `Motores base disponibles: ${baseIds}`,
       `Devuelve SOLO un objeto JSON válido con esta estructura exacta:`,
       `{"name":"...","desc":"...","category":"personajes|narrativo|tech|comic","baseEngine":"id-del-motor","accent":"#hex","secondary":"#hex","fpsMode":"smooth|twos|threes","title":"Título ejemplo","subtitle":"Hook ejemplo","scenes":[{"role":"HOOK","text":"...","dur":2.5},{"role":"PROBLEMA","text":"...","dur":3.5},{"role":"ACCIÓN","text":"...","dur":3.5},{"role":"CTA","text":"...","dur":3.0}],"blueprint":{"name":"...","hook":"...","problem":"...","fx":"...","cta":"...","pacing":[2.5,3.5,3.5,3.0],"roles":["HOOK","PROBLEMA","ACCIÓN","CTA"]}}`,
-    ].join('
-');
+    ].join('\\n');
 
     els.btnCloneWithAi.disabled = true;
     els.cloneStatusMsg.textContent = '⏳ Analizando estilo y extrayendo receta viral...';

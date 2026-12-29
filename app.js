@@ -93,6 +93,11 @@
     catalogStatusChips: document.getElementById('catalogStatusChips'),
     catalogStats: document.getElementById('catalogStats'),
     catalogList: document.getElementById('catalogList'),
+    btnImportMediaV4: document.getElementById('btnImportMediaV4'),
+    mediaV4FileInput: document.getElementById('mediaV4FileInput'),
+    mediaArchiveSearch: document.getElementById('mediaArchiveSearch'),
+    mediaArchiveStats: document.getElementById('mediaArchiveStats'),
+    mediaArchiveGrid: document.getElementById('mediaArchiveGrid'),
     goHomeBtn: document.getElementById('goHomeBtn'),
     btnQuickCreate: document.getElementById('btnQuickCreate'),
     btnImportJson: document.getElementById('btnImportJson'),
@@ -199,6 +204,7 @@
       populateFactoryOptions();
     } else if (view === 'catalog') {
       renderCatalog();
+      renderMediaArchive();
     }
   }
 
@@ -915,6 +921,129 @@
   }
 
   /* ------------------------------------------------------------------------
+     PRIVATE MEDIA LIBRARY V4 IMPORT
+     Imported source URLs remain in this browser's localStorage only.
+     ------------------------------------------------------------------------ */
+  const MEDIA_ARCHIVE_KEY = 'synthetiq_mc_media_archive_v1';
+
+  function loadMediaArchive() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(MEDIA_ARCHIVE_KEY) || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch { return []; }
+  }
+
+  function renderMediaArchive() {
+    if (!els.mediaArchiveGrid) return;
+    const items = loadMediaArchive();
+    const q = (els.mediaArchiveSearch?.value || '').trim().toLowerCase();
+    const completed = items.filter((x) => x.source_status === 'completed').length;
+    const unavailable = items.length - completed;
+    els.mediaArchiveStats.innerHTML = `
+      <div class="stat-pill"><strong>${items.length}</strong><span>Registros importados</span></div>
+      <div class="stat-pill"><strong>${completed}</strong><span>Marcados completados</span></div>
+      <div class="stat-pill"><strong>${unavailable}</strong><span>Restringidos / no disponibles</span></div>
+      <div class="stat-pill"><strong>LOCAL</strong><span>Datos privados en este navegador</span></div>
+    `;
+    const filtered = items.filter((x) => `${x.title} ${x.series} ${x.provider} ${x.model}`.toLowerCase().includes(q));
+    els.mediaArchiveGrid.innerHTML = '';
+    if (!filtered.length) {
+      const empty = document.createElement('div');
+      empty.className = 'factory-card';
+      empty.textContent = items.length ? 'No hay vídeos que coincidan con la búsqueda.' : 'Aún no has importado tu Media Library V4. Usa “Importar respaldo V4” y selecciona el JSON de respaldo.';
+      els.mediaArchiveGrid.appendChild(empty);
+      return;
+    }
+    filtered.forEach((item) => {
+      const card = document.createElement('article');
+      card.className = 'media-archive-card';
+      const title = document.createElement('h3');
+      title.textContent = item.title || 'Vídeo sin título';
+      const meta = document.createElement('p');
+      meta.className = 'media-archive-meta';
+      meta.textContent = [item.series, item.provider, item.model].filter(Boolean).join(' · ') || 'Sin metadatos';
+      const status = document.createElement('span');
+      status.className = 'status-badge ' + (item.source_status === 'completed' ? 'ready' : 'draft');
+      status.textContent = item.source_status === 'completed' ? 'Completado · original remoto' : (item.source_status || 'Estado desconocido');
+      const privacy = document.createElement('p');
+      privacy.className = 'media-archive-note';
+      privacy.textContent = item.storage_status === 'remote_only' ? 'Original alojado remotamente; el enlace puede caducar.' : (item.storage_status || 'Estado de almacenamiento no indicado');
+      card.append(title, meta, status, privacy);
+      if (item.source_status === 'completed' && item.source_url) {
+        const play = document.createElement('button');
+        play.type = 'button';
+        play.className = 'btn btn-primary btn-sm';
+        play.textContent = 'Reproducir original';
+        play.addEventListener('click', () => {
+          let video = card.querySelector('video');
+          if (!video) {
+            video = document.createElement('video');
+            video.controls = true;
+            video.playsInline = true;
+            video.preload = 'metadata';
+            video.className = 'media-archive-player';
+            video.addEventListener('error', () => {
+              const msg = card.querySelector('.media-archive-error');
+              if (msg) msg.textContent = 'No se pudo cargar el original. El enlace remoto podría haber expirado.';
+            });
+            card.appendChild(video);
+          }
+          video.src = item.source_url;
+          video.load();
+          video.play().catch(() => {});
+        });
+        card.appendChild(play);
+        const error = document.createElement('p');
+        error.className = 'media-archive-error';
+        card.appendChild(error);
+      } else {
+        const note = document.createElement('p');
+        note.className = 'media-archive-note';
+        note.textContent = 'Sin reproducción: este registro no está marcado como completado o no tiene un original disponible.';
+        card.appendChild(note);
+      }
+      els.mediaArchiveGrid.appendChild(card);
+    });
+  }
+
+  function importMediaLibraryV4(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const payload = JSON.parse(String(reader.result || '{}'));
+        let source = [];
+        if (payload.schema_version === 'media-library-v4-backup') {
+          source = payload.catalog?.items || payload.catalog?.catalog || [];
+        } else if (payload.schema_version === 'media-library-v4') {
+          source = Array.isArray(payload.catalog) ? payload.catalog : (payload.catalog?.items || []);
+        }
+        if (!Array.isArray(source) || !source.length || source.some((x) => !x || typeof x.id !== 'string' || typeof x.title !== 'string' || typeof x.source_status !== 'string')) {
+          throw new Error('El archivo no contiene un respaldo válido de Media Library V4.');
+        }
+        const safe = source.map((x) => ({
+          id: x.id,
+          title: x.title,
+          series: x.series || '',
+          provider: x.provider || '',
+          model: x.model || '',
+          source_status: x.source_status,
+          storage_status: x.storage_status || '',
+          source_url: x.source_status === 'completed' && /^https?:\/\//i.test(x.source_url || '') ? x.source_url : ''
+        }));
+        localStorage.setItem(MEDIA_ARCHIVE_KEY, JSON.stringify(safe));
+        renderMediaArchive();
+        showToast(`Media Library importada: ${safe.length} registros. Los enlaces permanecen privados en este navegador.`);
+      } catch (err) {
+        showToast(err.message || 'No se pudo importar el respaldo V4.');
+      } finally {
+        els.mediaV4FileInput.value = '';
+      }
+    };
+    reader.onerror = () => showToast('No se pudo leer el archivo seleccionado.');
+    reader.readAsText(file);
+  }
+
+  /* ------------------------------------------------------------------------
      EVENTS
      ------------------------------------------------------------------------ */
   els.tabLibrary.addEventListener('click', () => switchView('library'));
@@ -948,6 +1077,15 @@
       renderCatalog();
     });
   });
+  if (els.btnImportMediaV4 && els.mediaV4FileInput) {
+    els.btnImportMediaV4.addEventListener('click', () => els.mediaV4FileInput.click());
+    els.mediaV4FileInput.addEventListener('change', () => {
+      const file = els.mediaV4FileInput.files && els.mediaV4FileInput.files[0];
+      if (file) importMediaLibraryV4(file);
+    });
+    els.mediaArchiveSearch.addEventListener('input', renderMediaArchive);
+  }
+
   els.btnExportCatalog.addEventListener('click', () => {
     const items = F.loadCatalog();
     const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), items }, null, 2)], { type: 'application/json' });
